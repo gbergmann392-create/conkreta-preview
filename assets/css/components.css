@@ -1,0 +1,407 @@
+/* ==========================================================================
+   Conkreta Group — shared components
+   1. Site header + primary navigation
+   2. Site footer
+   3. .photo / .photo--placeholder
+   No literal colours: everything resolves through tokens.css.
+   ========================================================================== */
+
+
+/* ==========================================================================
+   1. SITE HEADER
+   Fixed, flush, full width, always solid navy, so it never floats over a
+   heading. The body reserves its full height (.has-site-header), so nothing
+   ever sits beneath it at rest. On scroll it compacts from --nav-height to
+   --nav-height-compact. Anchor targets clear the full height (see base.css).
+   ========================================================================== */
+
+.has-site-header { padding-top: var(--nav-height); }
+
+.site-header {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 100;
+  border-bottom: 1px solid var(--rule);
+}
+.site-header__bar {
+  display: flex;
+  align-items: center;
+  gap: var(--s-4);
+  height: var(--nav-height);
+  transition: height var(--dur-hover) var(--ease-hover);
+}
+.site-header.is-compact .site-header__bar { height: var(--nav-height-compact); }
+
+/* Brand: logotype + the live site's header tagline */
+.site-header__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-3);
+  min-height: var(--hit-min);
+  text-decoration: none;
+  flex: none;
+}
+.site-header__logo { height: 28px; width: auto; }
+.site-header__tagline {
+  padding-left: var(--s-3);
+  border-left: 1px solid var(--rule);
+  white-space: nowrap;
+}
+
+/* --- Primary nav (desktop) ------------------------------------------------ */
+.site-nav { margin-left: auto; }
+.site-nav__list {
+  display: flex;
+  align-items: center;
+  gap: var(--s-1) var(--s-4);
+}
+.site-nav__item { position: relative; }
+
+.site-nav__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--hit-min);
+  font-size: var(--fs-small);
+  font-weight: var(--fw-regular);
+  letter-spacing: 0.02em;
+  color: var(--fg);
+  text-decoration: none;
+  transition: color var(--dur-hover) var(--ease-hover);
+}
+.site-nav__link:hover,
+.site-nav__link[aria-expanded="true"] { color: var(--fg-2); }
+.site-nav__link[aria-current="page"],
+.site-nav__link.is-current {
+  text-decoration: underline;
+  text-decoration-color: var(--rule);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.5em;
+}
+.site-nav__chev {
+  width: 9px; height: 6px;
+  color: var(--fg-2);
+  transition: transform var(--dur-hover) var(--ease-hover);
+}
+.site-nav__link[aria-expanded="true"] .site-nav__chev { transform: rotate(180deg); }
+
+/* Dropdown panels: square, hairline, editorial two-line items.
+   (.site-nav prefix outranks the ul[role="list"] reset in base.css) */
+.site-nav .site-nav__menu {
+  position: absolute;
+  top: calc(100% + var(--s-2));
+  left: calc(var(--s-3) * -1);
+  width: 340px;
+  padding: var(--s-2) var(--s-3);
+  background: var(--navy);
+  border: 1px solid var(--rule);
+}
+.site-nav__menu li + li { border-top: 1px solid var(--rule); }
+.site-nav__menu a {
+  display: grid;
+  gap: 2px;
+  padding-block: var(--s-2);
+  min-height: var(--hit-min);
+  text-decoration: none;
+  color: var(--fg);
+}
+.site-nav__menu-title {
+  font-size: var(--fs-body-s);
+  line-height: 1.4;
+  transition: color var(--dur-hover) var(--ease-hover);
+}
+.site-nav__menu-desc {
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--fg-2);
+}
+.site-nav__menu a:hover .site-nav__menu-title { color: var(--metal); }
+.site-nav__menu a[aria-current="page"] .site-nav__menu-title {
+  text-decoration: underline;
+  text-decoration-color: var(--rule);
+  text-underline-offset: 0.4em;
+}
+/* The "view all" row closes the list. */
+.site-nav__menu-all .site-nav__menu-title { font-weight: var(--fw-medium); }
+
+/* No-JS fallback: hover / focus opens. With JS, nav.js owns the state. */
+html:not(.has-js) .site-header .site-nav__menu { display: none; }
+html:not(.has-js) .site-header .site-nav__item:hover > .site-nav__menu,
+html:not(.has-js) .site-header .site-nav__item:focus-within > .site-nav__menu { display: block; }
+.has-js .site-header .site-nav__menu:not(.is-open) { display: none; }
+
+.site-nav__cta { margin-left: var(--s-1); }
+.site-nav__cta .action { font-size: var(--fs-small); white-space: nowrap; }
+
+/* --- Language switch: far right ----------------------------------------- */
+.lang-switch {
+  display: flex;
+  align-items: center;
+  flex: none;
+  padding-left: var(--s-3);
+  border-left: 1px solid var(--rule);
+}
+.lang-switch__btn {
+  min-width: var(--hit-min);
+  min-height: var(--hit-min);
+  font-size: var(--fs-eyebrow);
+  font-weight: var(--fw-medium);
+  letter-spacing: var(--ls-caps);
+  color: var(--fg-2);
+  transition: color var(--dur-hover) var(--ease-hover);
+}
+.lang-switch__btn:hover { color: var(--fg); }
+.lang-switch__btn[aria-pressed="true"] { color: var(--fg); }
+.lang-switch__sep { width: 1px; height: 12px; background: var(--rule); }
+
+/* --- Menu toggle (mobile only) ------------------------------------------ */
+.nav-toggle {
+  display: none;
+  align-items: center;
+  gap: var(--s-1);
+  min-height: var(--hit-min);
+  padding-inline: var(--s-1) 0;
+  font-size: var(--fs-eyebrow);
+  font-weight: var(--fw-medium);
+  letter-spacing: var(--ls-caps);
+  text-transform: uppercase;
+  color: var(--fg);
+}
+.nav-toggle__icon { width: 20px; height: 8px; }
+.nav-toggle__icon line { transition: transform var(--dur-hover) var(--ease-hover); transform-origin: center; }
+.nav-toggle[aria-expanded="true"] .nav-toggle__icon line:first-child { transform: translateY(3px) rotate(12deg); }
+.nav-toggle[aria-expanded="true"] .nav-toggle__icon line:last-child  { transform: translateY(-3px) rotate(-12deg); }
+
+.site-nav__panel-foot { display: none; }
+
+/* Tagline only where there is room for it */
+@media (max-width: 1379px) {
+  .site-header__tagline { display: none; }
+}
+
+/* --- Mobile / tablet: stacked panel ------------------------------------- */
+@media (max-width: 1099px) {
+  .site-header__bar { gap: var(--s-2); }
+  .lang-switch { margin-left: auto; padding-left: var(--s-2); }
+  .lang-switch { order: 2; }
+  .nav-toggle { order: 3; }
+  .site-nav { order: 4; }
+
+  .has-js .site-header .nav-toggle { display: inline-flex; }
+
+  /* Panel sits below the bar, full width, scrolls on its own. */
+  .has-js .site-header .site-nav {
+    position: fixed;
+    top: var(--nav-height);
+    left: 0; right: 0;
+    height: calc(100dvh - var(--nav-height));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    margin: 0;
+    padding: var(--s-3) var(--gutter) var(--s-8);
+    background: var(--navy);
+    border-top: 1px solid var(--rule);
+  }
+  .has-js .site-header.is-compact .site-nav {
+    top: var(--nav-height-compact);
+    height: calc(100dvh - var(--nav-height-compact));
+  }
+  .has-js .site-header:not(.menu-open) .site-nav { display: none; }
+
+  .site-nav__list { flex-direction: column; align-items: stretch; gap: 0; }
+  .site-nav__item { border-bottom: 1px solid var(--rule); }
+  .site-nav__link {
+    width: 100%;
+    justify-content: space-between;
+    min-height: 60px;
+    font-family: var(--font-display);
+    font-size: 30px;
+    letter-spacing: var(--ls-display);
+  }
+  .site-nav__chev { width: 12px; height: 8px; }
+
+  /* Dropdowns expand inline as accordions */
+  .site-nav .site-nav__menu {
+    position: static;
+    width: auto;
+    padding: 0 0 var(--s-2);
+    border: 0;
+  }
+  .site-nav__menu li + li { border-top: 0; }
+  .site-nav__menu a { padding-block: var(--s-1); }
+
+  .site-nav__cta { margin: var(--s-3) 0 0; border-bottom: 0; }
+  .site-nav__panel-foot { display: block; margin-top: var(--s-6); }
+  .site-nav__panel-foot .meta { margin-top: var(--s-2); }
+
+  /* Without JS the nav simply stacks beneath the bar. */
+  html:not(.has-js) .site-header { position: static; }
+  html:not(.has-js) .site-header .site-header__bar { flex-wrap: wrap; height: auto; padding-block: var(--s-2); }
+  html:not(.has-js) .site-header .site-nav { width: 100%; }
+}
+@media (max-width: 1099px) {
+  html:not(.has-js) .has-site-header { padding-top: 0; }
+}
+
+/* EN/ES placement: in the bar, except on phones under 480px where it
+   moves into the open panel so the Menu toggle always fits. */
+.lang-switch--panel { display: none; }
+@media (max-width: 479px) {
+  .has-js .site-header .lang-switch--bar { display: none; }
+  .has-js .site-header .nav-toggle { margin-left: auto; }
+  .lang-switch--panel { display: flex; padding-left: 0; border-left: 0; margin-left: calc(var(--s-1) * -1); }
+}
+
+/* Body scroll lock while the mobile panel is open */
+.nav-locked, .nav-locked body { overflow: hidden; }
+
+
+/* ==========================================================================
+   2. SITE FOOTER
+   ========================================================================== */
+
+.site-footer { padding-block: var(--s-12) var(--s-5); border-top: 1px solid var(--rule); }
+
+.site-footer__grid {
+  display: grid;
+  gap: var(--s-8) var(--s-6);
+  grid-template-columns: 1fr;
+}
+@media (min-width: 720px) {
+  .site-footer__grid { grid-template-columns: repeat(2, 1fr); }
+}
+@media (min-width: 1100px) {
+  .site-footer__grid { grid-template-columns: 1.5fr 1fr 1fr 1.3fr; }
+}
+
+.site-footer__logo { height: 28px; width: auto; }
+.site-footer__blurb { margin-top: var(--s-4); max-width: 36ch; color: var(--fg-2); font-size: var(--fs-body-s); }
+
+.site-footer__heading { margin-bottom: var(--s-2); }
+.site-footer__links li { border-top: 1px solid var(--rule); }
+.site-footer__links li:last-child { border-bottom: 1px solid var(--rule); }
+.site-footer__links a {
+  display: flex;
+  align-items: center;
+  min-height: var(--hit-min);
+  font-size: var(--fs-body-s);
+  color: var(--fg);
+  text-decoration: none;
+  transition: color var(--dur-hover) var(--ease-hover);
+}
+.site-footer__links a:hover { color: var(--metal); }
+
+.site-footer__contact { font-style: normal; font-size: var(--fs-body-s); line-height: var(--lh-body); }
+.site-footer__contact > * + * { margin-top: var(--s-2); }
+.site-footer__contact a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--hit-min);
+  margin-block: calc((var(--hit-min) - 1lh) / -2);
+  color: var(--fg);
+  text-decoration: none;
+  transition: color var(--dur-hover) var(--ease-hover);
+}
+.site-footer__contact a:hover { color: var(--metal); }
+.site-footer__contact .muted { display: block; }
+
+.site-footer__base {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2) var(--s-4);
+  margin-top: var(--s-12);
+  padding-top: var(--s-3);
+  border-top: 1px solid var(--rule);
+}
+.site-footer__legal { display: flex; flex-wrap: wrap; gap: 0 var(--s-3); }
+.site-footer__legal a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--hit-min);
+  color: var(--fg-2);
+  text-decoration: none;
+  transition: color var(--dur-hover) var(--ease-hover);
+}
+.site-footer__legal a:hover { color: var(--fg); }
+
+
+/* ==========================================================================
+   3. PHOTO / PHOTO PLACEHOLDER
+   --------------------------------------------------------------------------
+   Every image on the site uses ONE markup shape, whether or not the
+   photograph exists yet:
+
+     <figure class="photo photo--placeholder" style="--ratio: 4 / 3"
+             data-label="The George · exterior rendering">
+       <picture>
+         <source type="image/webp" srcset="assets/img/the-george-exterior.webp">
+         <img src="assets/img/the-george-exterior.jpg" alt="…"
+              width="1600" height="1200" loading="lazy" decoding="async">
+       </picture>
+     </figure>
+
+   While .photo--placeholder is on, the <picture> is display:none. A lazy
+   image with no layout box never enters the viewport, so the browser never
+   requests the missing file. The placeholder paints a warm navy gradient
+   and the bracketed data-label, so the team can see what belongs there.
+
+   TO GO LIVE: drop the file(s) at the paths in the markup and remove the
+   class "photo--placeholder". That is the whole swap. (For an image above
+   the fold, also change loading="lazy" to loading="eager". For a <video>,
+   also add its poster="" — posters load even while hidden, so they wait.)
+   To find every pending image:  grep -rn "photo--placeholder" *.html
+   ========================================================================== */
+
+.photo {
+  position: relative;
+  margin: 0;
+  aspect-ratio: var(--ratio, 4 / 3);
+  border-radius: var(--radius-media);
+  overflow: hidden;
+  background-color: var(--navy);
+}
+.photo picture,
+.photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.photo img { object-fit: cover; }
+
+.photo--s { border-radius: var(--radius-media-s); }
+.photo--l { border-radius: var(--radius-media-l); }
+.on-bone .photo.lift, body .photo.lift { box-shadow: var(--shadow-rest); }
+
+/* --- Placeholder state --------------------------------------------------- */
+.photo--placeholder {
+  background:
+    radial-gradient(120% 90% at 16% 10%, var(--navy-warm) 0%, transparent 62%),
+    linear-gradient(158deg, var(--navy-mid) 0%, var(--navy) 72%);
+}
+.photo--placeholder picture { display: none; }
+
+/* Inset hairline frame: reads as "space reserved", not as a broken image */
+.photo--placeholder::before {
+  content: "";
+  position: absolute;
+  inset: var(--s-2);
+  border: 1px solid var(--rule-dark);
+  border-radius: calc(var(--radius-media) - var(--s-2) / 2);
+  pointer-events: none;
+}
+.photo--placeholder::after {
+  content: "[ " attr(data-label) " ]";
+  position: absolute;
+  left: var(--s-4);
+  right: var(--s-4);
+  bottom: var(--s-4);
+  font-family: var(--font-sans);
+  font-size: var(--fs-meta);
+  font-weight: var(--fw-medium);
+  letter-spacing: var(--ls-caps);
+  line-height: 1.6;
+  text-transform: uppercase;
+  color: var(--mist);
+}

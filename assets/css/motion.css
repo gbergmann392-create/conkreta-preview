@@ -1,0 +1,174 @@
+/* ==========================================================================
+   Conkreta Group — motion
+   House easing cubic-bezier(0.22, 1, 0.36, 1). Nothing exceeds 1400ms.
+   Everything here is disabled under prefers-reduced-motion: reduce.
+   Still forbidden: marquees, full-page parallax, looping zoom, bounce or
+   elastic easing, glow shadows.
+   ========================================================================== */
+
+/* ---------- On load ------------------------------------------------------ */
+@keyframes settle { from { scale: 1.06; } to { scale: 1; } }
+@keyframes rise   { from { opacity: 0; translate: 0 8px; } to { opacity: 1; translate: 0 0; } }
+
+.hero-settle { animation: settle var(--dur-hero) var(--ease-house) both; }   /* once, never loops */
+
+.site-header__brand,
+.site-nav__list > li,
+.lang-switch--bar,
+.nav-toggle { animation: rise 500ms var(--ease-house) both; }
+.site-nav__list > li:nth-child(1) { animation-delay: 60ms; }
+.site-nav__list > li:nth-child(2) { animation-delay: 120ms; }
+.site-nav__list > li:nth-child(3) { animation-delay: 180ms; }
+.site-nav__list > li:nth-child(4) { animation-delay: 240ms; }
+.site-nav__list > li:nth-child(5) { animation-delay: 300ms; }
+.site-nav__list > li:nth-child(6) { animation-delay: 360ms; }
+.lang-switch--bar, .nav-toggle { animation-delay: 420ms; }
+
+/* 2px brass scroll progress, over the navy header */
+.progress {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 200;
+  height: 2px;
+  background: var(--brass);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  pointer-events: none;
+}
+
+/* ---------- Text: headings reveal line by line ---------------------------
+   motion.js wraps each word in .w > .w__i. Words on one line share a delay,
+   so each line rises as one, 90ms after the line above. */
+.w {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  padding: 0 0.08em 0.16em 0;           /* room for italics and descenders */
+  margin: 0 -0.08em -0.16em 0;
+}
+.w__i {
+  display: inline-block;
+  transform: translateY(105%);
+  transition: transform var(--dur-line) var(--ease-house);
+  transition-delay: calc(var(--l, 0) * 90ms);
+}
+.is-lines .w__i { transform: none; }
+/* Phone heroes: no fade (text paints at first paint, so the page's largest
+   element isn't held back), just an 18px settle. */
+@keyframes rise-y { from { translate: 0 18px; } to { translate: 0 0; } }
+.rise-block { animation: rise-y var(--dur-line) var(--ease-house) both; }
+/* Headings outside a revealed block (heroes) wait one frame for their split,
+   so they never flash unsplit. motion.js's failsafe guarantees the split. */
+@media (min-width: 1000px) {
+  .js main h1:not(.is-split):not([data-reveal] h1) { opacity: var(--reveal-from); }
+}
+
+/* Groups: children rise 12px and fade, 80ms apart, capped at 6 */
+.js [data-stagger] > * {
+  opacity: var(--reveal-from);
+  translate: 0 12px;
+  transition: opacity var(--dur-reveal) var(--ease-house), translate var(--dur-reveal) var(--ease-house);
+  transition-delay: calc(var(--i, 0) * 80ms);
+}
+.js [data-stagger].is-in > * { opacity: 1; translate: 0 0; }
+
+/* Stat figures count up in the display face; tabular so nothing shifts */
+.stats dd { font-variant-numeric: tabular-nums lining-nums; }
+
+/* ---------- Scroll: the section's eyebrow stays while the section passes -- */
+[data-reveal] > .eyebrow {
+  position: sticky;
+  top: calc(var(--nav-height-compact) + var(--s-2));
+  z-index: 3;
+  display: inline-block;
+  padding: 6px 12px 6px 0;
+  margin-bottom: var(--s-3);
+  background: var(--ground);
+}
+.breath > .eyebrow { padding-left: 12px; }
+
+/* Parallax: images only, via translate (never background-position) */
+[data-parallax] img { will-change: translate; }
+
+/* ---------- Hover ---------------------------------------------------------- */
+.card {
+  transition: transform var(--dur-card) var(--ease-house), box-shadow var(--dur-card) var(--ease-house);
+}
+.card:hover, .card:focus-within { transform: translateY(-4px); }
+.on-bone .card:not(.card--dark), body > main .on-bone .card:not(.card--dark) { box-shadow: var(--shadow-rest); }
+.on-bone .card:not(.card--dark):hover { box-shadow: var(--shadow-hover); }
+.deal__link.card { box-shadow: none; padding: 0 0 var(--s-2); }
+.deal__link.card:hover { box-shadow: none; }
+.card img { transition: scale var(--dur-card) var(--ease-house); }
+.card:hover img { scale: 1.03; }
+
+/* Text links: the underline wipes left to right, the arrow moves 4px */
+.action__label {
+  border-bottom: 0 !important;
+  padding-bottom: 5px;
+  background-image: linear-gradient(currentColor, currentColor), linear-gradient(var(--metal), var(--metal));
+  background-size: 0% 1px, 100% 1px;
+  background-position: 0 100%, 0 100%;
+  background-repeat: no-repeat;
+  transition: background-size var(--dur-hover) var(--ease-house), color var(--dur-hover) var(--ease-hover);
+}
+.action:hover .action__label,
+.products > li:hover .action__label,
+.press > li:hover .action__label { background-size: 100% 1px, 100% 1px; }
+
+/* Small brass "View" label that follows the cursor over linked images */
+.cursor-view {
+  position: fixed;
+  left: 0; top: 0;
+  z-index: 150;
+  padding: 7px 11px;
+  background: var(--brass);
+  color: var(--navy);
+  font-size: var(--fs-meta);
+  font-weight: var(--fw-medium);
+  letter-spacing: var(--ls-caps);
+  text-transform: uppercase;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 200ms var(--ease-house);
+}
+.cursor-view.is-on { opacity: 1; }
+
+/* ---------- Page transitions (View Transitions API, no library) -----------
+   Cross-document: old page dims, new page fades in, and a navy curtain
+   (.vt-curtain in the footer partial) sweeps across in 400ms. Browsers
+   without support simply navigate. */
+@view-transition { navigation: auto; }
+.vt-curtain {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: var(--navy);
+  translate: -100% 0;
+  pointer-events: none;
+  view-transition-name: curtain;
+}
+@keyframes vt-out   { to   { opacity: 0; } }
+@keyframes vt-in    { from { opacity: 0; } }
+@keyframes vt-sweep { from { transform: translateX(-100vw); } to { transform: translateX(100vw); } }
+::view-transition-old(root) { animation: vt-out 400ms var(--ease-house) both; }
+::view-transition-new(root) { animation: vt-in 400ms var(--ease-house) both; }
+::view-transition-group(curtain) { animation: vt-sweep 400ms var(--ease-house) both; z-index: 10; }
+::view-transition-old(curtain) { display: none; }
+::view-transition-new(curtain) { animation: none; }
+
+/* Same-document transition (language switch): a quick cross-fade */
+html.vt-lang::view-transition-old(root) { animation-duration: 240ms; }
+html.vt-lang::view-transition-new(root) { animation-duration: 240ms; }
+
+/* ---------- Reduced motion: everything off ------------------------------ */
+@media (prefers-reduced-motion: reduce) {
+  .hero-settle, .site-header__brand, .site-nav__list > li, .lang-switch--bar, .nav-toggle { animation: none !important; }
+  .w__i { transform: none !important; transition: none !important; }
+  .js [data-stagger] > * { opacity: 1 !important; translate: 0 0 !important; transition: none !important; }
+  .card, .card img, .action__label { transition: none !important; }
+  .card:hover, .card:focus-within { transform: none; }
+  .card:hover img { scale: 1; }
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+  .cursor-view { display: none; }
+}

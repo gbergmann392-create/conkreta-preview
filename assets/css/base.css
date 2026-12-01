@@ -1,0 +1,308 @@
+/* ==========================================================================
+   Conkreta Group — base
+   Reset, grounds, typography, layout primitives, actions, focus, motion.
+   No literal colours here: every value comes from tokens.css.
+   ========================================================================== */
+
+/* --- Reset -------------------------------------------------------------- */
+*, *::before, *::after { box-sizing: border-box; }
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+/* No smooth scrolling: it lets a late font swap interrupt a jump to
+   #leadership, #faq etc. on page load. Instant jumps always land. */
+body, h1, h2, h3, h4, h5, h6, p, figure, blockquote, dl, dd, ul, ol { margin: 0; }
+ul[role="list"], ol[role="list"] { list-style: none; padding: 0; }
+img, picture, svg, video { display: block; max-width: 100%; height: auto; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { background: none; border: 0; padding: 0; cursor: pointer; }
+table { border-collapse: collapse; }
+
+/* --- Grounds --------------------------------------------------------------
+   Exactly two. Each sets the semantic roles so a component never has to
+   know which ground it sits on. The metal accent resolves to brass on navy
+   and antique on bone automatically: brass-on-bone cannot happen by accident. */
+body,
+.on-bone {
+  --fg:     var(--navy);
+  --fg-2:   var(--slate);
+  --metal:  var(--antique);
+  --rule:   var(--rule-light);
+  --ground: var(--bone);
+  background-color: var(--bone);
+  color: var(--fg);
+}
+.on-navy,
+.on-navy-lift {
+  --fg:     var(--bone);
+  --fg-2:   var(--mist);
+  --metal:  var(--brass);
+  --rule:   var(--rule-dark);
+  --ground: var(--navy);
+  background-color: var(--navy);
+  color: var(--fg);
+}
+/* Second dark ground: same roles, lifted navy. */
+.on-navy-lift {
+  --ground: var(--navy-lift);
+  background-color: var(--navy-lift);
+}
+
+/* Links default to the ground's metal: brass on dark, antique on light.
+   Components with their own link styling override this. */
+a { color: var(--metal); }
+.site-header__brand { color: inherit; }   /* logo links carry only an image */
+
+body {
+  font-family: var(--font-sans);
+  font-size: var(--fs-body);
+  font-weight: var(--fw-regular);
+  line-height: var(--lh-body);
+  font-kerning: normal;
+  font-synthesis: none;            /* never fake a bold or italic */
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  /* No text-rendering: optimizeLegibility: it slows layout on long pages,
+     and font-kerning above already turns kerning on. */
+}
+
+/* Weight ceiling. Browsers default these to bold; this site never goes past 500. */
+b, strong, th, h1, h2, h3, h4, h5, h6, optgroup, legend { font-weight: var(--fw-medium); }
+
+/* --- Display type: Instrument Serif, mixed case only -------------------- */
+h1, h2, h3,
+.display-xl, .display-l, .display-m, .display-s {
+  font-family: var(--font-display);
+  font-weight: var(--fw-regular);
+  line-height: var(--lh-display);
+  letter-spacing: var(--ls-display);
+  text-transform: none;
+  color: var(--fg);
+}
+/* Balanced line breaks on section headings only; balancing every card
+   title costs layout time on long pages. */
+h1, h2 { text-wrap: balance; }
+h1, .display-xl { font-size: var(--fs-display-xl); }
+h2, .display-l  { font-size: var(--fs-display-l); }
+h3, .display-m  { font-size: var(--fs-display-m); }
+.display-s      { font-size: var(--fs-display-s); line-height: 1.04; }
+
+/* Italic is the one emphasis the display face gets. */
+.display-xl em, .display-l em, .display-m em, .display-s em,
+h1 em, h2 em, h3 em { font-style: italic; }
+
+/* h4–h6 are interface headings, not display. */
+h4, h5, h6 {
+  font-family: var(--font-sans);
+  font-size: var(--fs-body);
+  line-height: var(--lh-snug);
+}
+
+/* --- Body type ---------------------------------------------------------- */
+p, li, dd { max-width: var(--measure); }
+.lead {
+  font-size: var(--fs-lead);
+  line-height: 1.65;
+  max-width: 48ch;
+}
+.body-s  { font-size: var(--fs-body-s); }
+.small   { font-size: var(--fs-small); line-height: 1.6; }
+.muted   { color: var(--fg-2); }
+.text-metal { color: var(--metal); }
+
+.eyebrow {
+  display: block;
+  font-family: var(--font-sans);
+  font-size: var(--fs-eyebrow);
+  font-weight: var(--fw-medium);
+  letter-spacing: var(--ls-caps);
+  line-height: 1.4;
+  text-transform: uppercase;
+  color: var(--metal);
+}
+.meta {
+  font-family: var(--font-sans);
+  font-size: var(--fs-meta);
+  font-weight: var(--fw-medium);
+  letter-spacing: var(--ls-caps);
+  line-height: 1.5;
+  text-transform: uppercase;
+  color: var(--fg-2);
+}
+/* Metadata row: items separated by hairlines, wraps cleanly at 360px */
+.meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-1) var(--s-3);
+  padding-block: var(--s-2);
+  border-block: 1px solid var(--rule);
+}
+
+/* --- Layout primitives -------------------------------------------------- */
+.container {
+  width: 100%;
+  max-width: calc(var(--max-width) + var(--gutter) * 2);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+.section { padding-block: var(--section-pad); }
+.stack > * + * { margin-top: var(--stack, var(--s-3)); }
+
+.rule {
+  border: 0;
+  border-top: 1px solid var(--rule);
+  margin: 0;
+}
+
+/* Every in-page anchor target clears the fixed header at its FULL height,
+   so a heading is never under the bar, compact or not. */
+[id] { scroll-margin-top: calc(var(--nav-height) + var(--s-3)); }
+
+/* --- Media --------------------------------------------------------------
+   Radius belongs to images and media only. Everything else is square. */
+.media {
+  border-radius: var(--radius-media);
+  overflow: hidden;
+}
+.media--s { border-radius: var(--radius-media-s); }
+.media--l { border-radius: var(--radius-media-l); }
+
+/* Soft shadows: bone ground only. On navy they are suppressed. */
+.lift {
+  box-shadow: var(--shadow-rest);
+  transition: box-shadow var(--dur-hover) var(--ease-hover),
+              transform  var(--dur-hover) var(--ease-hover);
+}
+.lift:hover { box-shadow: var(--shadow-hover); }
+.on-navy .lift, .on-navy.lift { box-shadow: none; }
+
+/* --- Primary action -----------------------------------------------------
+   A text link with a 1px metal underline and an arrow. Not a button.
+   The underline sits on the label; the whole row is the 44px hit area. */
+.action {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: var(--hit-min);
+  padding-block: var(--s-1);
+  font-family: var(--font-sans);
+  font-size: var(--fs-small);
+  font-weight: var(--fw-medium);
+  letter-spacing: 0.04em;
+  color: var(--fg);
+  text-decoration: none;
+}
+.action__label {
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--metal);
+  transition: border-color var(--dur-hover) var(--ease-hover),
+              color var(--dur-hover) var(--ease-hover);
+}
+.action__arrow {
+  width: 18px;
+  height: 10px;
+  flex: none;
+  color: var(--metal);
+  transition: transform var(--dur-hover) var(--ease-hover);
+}
+.action:hover .action__label { color: var(--metal); }
+.action:hover .action__arrow { transform: translateX(4px); }
+
+/* Inline body links */
+.prose a, a.inline {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--metal);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.22em;
+  transition: color var(--dur-hover) var(--ease-hover);
+}
+.prose a:hover, a.inline:hover { color: var(--metal); }
+
+/* --- Focus --------------------------------------------------------------
+   2px metal, 2px offset, never removed. */
+:focus-visible {
+  outline: var(--focus-width) solid var(--metal);
+  outline-offset: var(--focus-offset);
+}
+:focus:not(:focus-visible) { outline: none; }
+
+/* --- Skip link ---------------------------------------------------------- */
+.skip-link {
+  position: absolute;
+  left: var(--s-2);
+  top: var(--s-2);
+  z-index: 1000;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--hit-min);
+  padding: var(--s-1) var(--s-2);
+  background: var(--navy);
+  color: var(--bone);
+  --metal: var(--brass);
+  font-size: var(--fs-small);
+  font-weight: var(--fw-medium);
+  text-decoration: none;
+  transform: translateY(-200%);
+}
+.skip-link:focus-visible { transform: none; }
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* --- Form fields (shared look; behaviour arrives with the forms) -------- */
+.field { display: grid; gap: var(--s-1); }
+.field__label {
+  font-size: var(--fs-eyebrow);
+  font-weight: var(--fw-medium);
+  letter-spacing: var(--ls-caps);
+  text-transform: uppercase;
+  color: var(--fg-2);
+}
+.field__input {
+  min-height: var(--hit-min);
+  padding: var(--s-1) 0;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--rule);
+  border-radius: 0;
+  font-size: var(--fs-body);
+  color: var(--fg);
+  transition: border-color var(--dur-hover) var(--ease-hover);
+}
+.on-bone .field__input, body .field__input { border-bottom-color: var(--slate); }
+.on-navy .field__input { border-bottom-color: var(--mist); }
+.field__input:hover,
+.field__input:focus-visible { border-bottom-color: var(--metal); }
+
+/* --- Reveal -------------------------------------------------------------
+   Starts faint (never fully invisible) and only when JS has confirmed it can
+   reveal it; with JS off, or before motion.js runs, everything is visible. */
+.js [data-reveal] {
+  opacity: var(--reveal-from);
+  transform: translateY(var(--reveal-shift));
+  transition: opacity   var(--dur-reveal) var(--ease-reveal),
+              transform var(--dur-reveal) var(--ease-reveal);
+}
+.js [data-reveal].is-revealed {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .js [data-reveal] { opacity: 1; transform: none; }
+}

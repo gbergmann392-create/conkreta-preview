@@ -1,0 +1,9 @@
+# Internal working files: kept on this computer, not published with the preview
+README.md
+ES-TODO.md
+tools/
+partials/
+styleguide.html
+components.html
+assets/img/source/
+.claude/
